@@ -58,7 +58,7 @@ This is a single-module project (packaging: `bundle`). The source is organized i
 - **OSGi 6.0.0** — `osgi.core`, `osgi.cmpn` (compendium services)
 - **OSGi Declarative Services 1.3.0** — component annotations, metatype annotations
 - **Jackson 2.17.2** — `jackson-jaxrs-json-provider`, `jackson-module-jaxb-annotations`, `jackson-datatype-jsr310`, `jackson-datatype-jdk8`, `jackson-datatype-jsr353`, `jackson-module-parameter-names` (all optional)
-- **Lombok 1.18.34** — compile-time code generation (provided scope)
+- **Lombok 1.18.48** — compile-time code generation (provided scope)
 - **SLF4J 1.7.25** — logging facade
 
 ### Build & Quality
@@ -66,7 +66,7 @@ This is a single-module project (packaging: `bundle`). The source is organized i
 - **maven-bundle-plugin 6.0.0** — OSGi bundle manifest generation, DS/metatype annotation processing
 - **flatten-maven-plugin 1.1.0** — CI-friendly `${revision}` version resolution
 - **JUnit 4.12** — test framework
-- **JaCoCo 0.8.12** — code coverage reporting
+- **JaCoCo 0.8.16** — code coverage reporting
 - **SonarQube 3.9.1** — static analysis plugin
 - **gitflow-maven-plugin 1.9.0** — GitFlow release management
 
@@ -102,7 +102,7 @@ This is a single-module project (packaging: `bundle`). The source is organized i
 ## Development Environment
 
 **Required:**
-- Java 17 JDK
+- Java 21 JDK (the build targets Java 17 bytecode)
 - Maven 3.x+ (or use the included `./mvnw` wrapper)
 - Apache Karaf >= 4.1.0 (for runtime deployment and testing)
 

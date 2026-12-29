@@ -10,11 +10,11 @@ This document covers everything you need to get started as a contributor.
 
 ### Java and Maven
 
-This project requires **Java 17** and uses the [Maven Wrapper](https://maven.apache.org/wrapper/) (`mvnw`) so you do not need a global Maven installation. Make sure your environment satisfies the full set of requirements described in the parent project's [CONTRIBUTING guide](https://github.com/BlackBeltTechnology/judo-community/blob/develop/CONTRIBUTING.adoc).
+This project requires **Java 21** to build (it targets Java 17 bytecode) and uses the [Maven Wrapper](https://maven.apache.org/wrapper/) (`mvnw`) so you do not need a global Maven installation. Make sure your environment satisfies the full set of requirements described in the parent project's [CONTRIBUTING guide](https://github.com/BlackBeltTechnology/judo-community/blob/develop/CONTRIBUTING.adoc).
 
 | Requirement | Version |
 |---|---|
-| Java (JDK) | 17 |
+| Java (JDK) | 21 |
 | Maven | Provided by `./mvnw` |
 | Git | 2.x+ |
 

@@ -24,17 +24,17 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider;
+import com.fasterxml.jackson.jakarta.rs.json.JacksonXmlBindJsonProvider;
 import hu.blackbelt.jaxrs.SharedProviderStore;
 import lombok.extern.slf4j.Slf4j;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.*;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.ext.Provider;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
@@ -52,16 +52,16 @@ public class JacksonProvider {
     @Reference(cardinality = ReferenceCardinality.OPTIONAL, policyOption = ReferencePolicyOption.GREEDY)
     ObjectMapper objectMapper;
 
-    private JacksonJaxbJsonProvider jacksonJaxbJsonProvider;
-    private ServiceRegistration<JacksonJaxbJsonProvider> jaxbJsonProviderServiceRegistration;
+    private JacksonXmlBindJsonProvider jacksonJsonProvider;
+    private ServiceRegistration<JacksonXmlBindJsonProvider> jsonProviderServiceRegistration;
 
     @Activate
     @Modified
     void configure(final BundleContext context, final Map<String, Object> config) {
-        jacksonJaxbJsonProvider = new JacksonJaxbJsonProvider(objectMapper, JacksonJaxbJsonProvider.DEFAULT_ANNOTATIONS);
-        jacksonJaxbJsonProvider.configure(SerializationFeature.INDENT_OUTPUT, false);
-        jacksonJaxbJsonProvider.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
-        jacksonJaxbJsonProvider.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        jacksonJsonProvider = new JacksonXmlBindJsonProvider(objectMapper, JacksonXmlBindJsonProvider.DEFAULT_ANNOTATIONS);
+        jacksonJsonProvider.configure(SerializationFeature.INDENT_OUTPUT, false);
+        jacksonJsonProvider.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        jacksonJsonProvider.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         final String className = getClass().getSimpleName();
         config.forEach((k, v) -> {
@@ -69,7 +69,7 @@ public class JacksonProvider {
                 try {
                     final SerializationFeature feature = SerializationFeature.valueOf(k.replace(className + ".SerializationFeature.", ""));
                     log.info("Update SerializationFeature option '" + feature + "': " + v);
-                    jacksonJaxbJsonProvider.configure(feature, Boolean.parseBoolean((String) v));
+                    jacksonJsonProvider.configure(feature, Boolean.parseBoolean((String) v));
                 } catch (IllegalArgumentException ex) {
                     log.warn("Invalid SerializationFeature option: " + k);
                 }
@@ -77,7 +77,7 @@ public class JacksonProvider {
                 try {
                     final DeserializationFeature feature = DeserializationFeature.valueOf(k.replace(className + ".DeserializationFeature.", ""));
                     log.info("Update DeserializationFeature option '" + feature + "': " + v);
-                    jacksonJaxbJsonProvider.configure(feature, Boolean.parseBoolean((String) v));
+                    jacksonJsonProvider.configure(feature, Boolean.parseBoolean((String) v));
                 } catch (IllegalArgumentException ex) {
                     log.warn("Invalid DeserializationFeature option: " + k);
                 }
@@ -90,7 +90,7 @@ public class JacksonProvider {
                         try {
                             log.info("Registering ObjectMapper module: " + moduleName);
                             final Module m = (Module) Class.forName(moduleName).newInstance();
-                            jacksonJaxbJsonProvider.locateMapper(ObjectMapper.class, MediaType.APPLICATION_JSON_TYPE).registerModule(m);
+                            jacksonJsonProvider.locateMapper(ObjectMapper.class, MediaType.APPLICATION_JSON_TYPE).registerModule(m);
                         } catch (ClassNotFoundException ex) {
                             log.error("Unknown ObjectMapper module: " + moduleName, ex);
                         } catch (InstantiationException | IllegalAccessException ex) {
@@ -105,7 +105,7 @@ public class JacksonProvider {
         // http://stackoverflow.com/questions/10860142/appengine-java-jersey-jackson-jaxbannotationintrospector-noclassdeffounderror
         // But that solution is not correct fpr this problem, because xc cause other problem (reason: JAXB annotations)
         try {
-            jacksonJaxbJsonProvider.writeTo(1L, Long.class, Long.class, new Annotation[]{}, MediaType.APPLICATION_JSON_TYPE, null, new ByteArrayOutputStream());
+            jacksonJsonProvider.writeTo(1L, Long.class, Long.class, new Annotation[]{}, MediaType.APPLICATION_JSON_TYPE, null, new ByteArrayOutputStream());
         } catch (IOException ex) {
             log.warn("Error on initialization of Jackson JSON provider", ex);
         }
@@ -115,18 +115,18 @@ public class JacksonProvider {
         if (sharedProviderFilter != null) {
             props.put(SharedProviderStore.APPLICATIONS_FILTER, sharedProviderFilter);
         }
-        if (jaxbJsonProviderServiceRegistration != null) {
-            jaxbJsonProviderServiceRegistration.unregister();
+        if (jsonProviderServiceRegistration != null) {
+            jsonProviderServiceRegistration.unregister();
         }
-        jaxbJsonProviderServiceRegistration = context.registerService(JacksonJaxbJsonProvider.class, jacksonJaxbJsonProvider, props);
+        jsonProviderServiceRegistration = context.registerService(JacksonXmlBindJsonProvider.class, jacksonJsonProvider, props);
     }
 
     @Deactivate
     void stop() {
-        if (jaxbJsonProviderServiceRegistration != null) {
-            jaxbJsonProviderServiceRegistration.unregister();
-            jaxbJsonProviderServiceRegistration = null;
+        if (jsonProviderServiceRegistration != null) {
+            jsonProviderServiceRegistration.unregister();
+            jsonProviderServiceRegistration = null;
         }
-        jacksonJaxbJsonProvider = null;
+        jacksonJsonProvider = null;
     }
 }

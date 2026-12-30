@@ -21,8 +21,8 @@ package hu.blackbelt.jaxrs;
  */
 
 import hu.blackbelt.jaxrs.application.BasicApplication;
+import hu.blackbelt.jaxrs.osgi.BundleDelegatingClassLoader;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.cxf.bus.blueprint.BundleDelegatingClassLoader;
 import org.apache.cxf.endpoint.Server;
 import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
 import org.osgi.framework.*;
@@ -34,9 +34,9 @@ import org.osgi.service.metatype.annotations.AttributeType;
 import org.osgi.service.metatype.annotations.Designate;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
-import javax.ws.rs.ApplicationPath;
-import javax.ws.rs.core.Application;
-import javax.ws.rs.ext.RuntimeDelegate;
+import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.ext.RuntimeDelegate;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -157,7 +157,10 @@ public class CxfServerManager implements ServerManager {
     }
 
     @Override
-    public void startApplication(final Long applicationId, final Application application, final Bundle applicationBundle, final List<Object> providers) {
+    public void startApplication(final Long applicationId, final Application application, final Bundle registeringBundle, final List<Object> providers) {
+        // the service can be unregistered while its server starts, it has no bundle from then on
+        final Bundle applicationBundle = registeringBundle != null ? registeringBundle : FrameworkUtil.getBundle(application.getClass());
+
         if (servers.containsKey(applicationId)) {
             stopApplication(applicationId);
         }
@@ -263,8 +266,9 @@ public class CxfServerManager implements ServerManager {
     public void restartApplications(final Collection<Long> applicationIds, final Map<Long, List<Object>> providers) {
         for (Long applicationId : applicationIds) {
             log.trace("RESTART JAX-RS application: " + applicationId);
+            final Bundle applicationBundle = applicationBundles.get(applicationId);
             final Application application = stopApplication(applicationId);
-            startApplication(applicationId, application, applicationBundles.get(applicationId), providers != null ? providers.get(applicationId) : null);
+            startApplication(applicationId, application, applicationBundle, providers != null ? providers.get(applicationId) : null);
         }
     }
 

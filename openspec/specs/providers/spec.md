@@ -29,7 +29,7 @@ Provides ready-to-use JAX-RS providers for JSON serialization (Jackson) and date
 #### Scenario: Custom ObjectMapper injected
 - **GIVEN** `JacksonProvider` has `objectMapper.target=(custom=true)` and a matching `ObjectMapper` service is registered
 - **WHEN** `JacksonProvider.configure()` is called
-- **THEN** the `JacksonJaxbJsonProvider` SHALL use the injected `ObjectMapper` instead of creating a new one
+- **THEN** the `JacksonXmlBindJsonProvider` SHALL use the injected `ObjectMapper` instead of creating a new one
 
 #### Scenario: Custom ObjectMapper modules
 - **GIVEN** configuration with `jaxrs.provider.JacksonProvider.ObjectMapper.modules=com.example.MyModule`
@@ -41,7 +41,12 @@ Provides ready-to-use JAX-RS providers for JSON serialization (Jackson) and date
 
 #### Scenario: Default module registration
 - **WHEN** `ExtendedObjectMapperProvider.activate()` is called
-- **THEN** the created `ObjectMapper` SHALL include `JavaTimeModule`, `Jdk8Module`, `JSR353Module`, `ParameterNamesModule`, and `JaxbAnnotationModule`
+- **THEN** the created `ObjectMapper` SHALL include `JavaTimeModule`, `Jdk8Module`, `JSR353Module`, and `ParameterNamesModule`
+
+#### Scenario: Jakarta XML Binding annotations
+- **GIVEN** `ServiceLoader` finds the `JakartaXmlBindAnnotationModule`
+- **WHEN** `ExtendedObjectMapperProvider.activate()` is called
+- **THEN** the created `ObjectMapper` SHALL also include `JakartaXmlBindAnnotationModule`
 
 ### Requirement: ISO 8601 date parameter handling
 `ISO8601DateParamHandler` SHALL convert `java.util.Date` query/path parameters using a configurable date format.

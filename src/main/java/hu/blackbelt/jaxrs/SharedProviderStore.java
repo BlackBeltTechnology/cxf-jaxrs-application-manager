@@ -24,8 +24,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.osgi.framework.*;
 import org.osgi.util.tracker.ServiceTracker;
 
-import javax.ws.rs.core.Application;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.ext.Provider;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 

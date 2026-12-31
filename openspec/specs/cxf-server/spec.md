@@ -66,6 +66,17 @@ The system SHALL support restarting specific applications or all applications wi
 - **WHEN** the `CxfContext` is activated
 - **THEN** `MetricsFeature` and `LoggingFeature` SHALL be added to the Bus features
 
+#### Scenario: Logging is switched while running
+- **GIVEN** an active `CxfContext`
+- **WHEN** its configuration changes `logging_enabled`
+- **THEN** the Bus features SHALL contain one `LoggingFeature` if it is `true` and none if it is `false`, independent of `metrics_enabled`
+- **AND** the change SHALL apply to JAX-RS applications started after it, running ones keep their logging
+
+#### Scenario: Credentials are not logged
+- **GIVEN** a `CxfContext` configured with `logging_enabled=true`
+- **WHEN** a request or response has the header `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` or `X-Token`, with any case of the name
+- **THEN** the log SHALL contain `***` instead of the value of the header
+
 ### Requirement: JSON provider configuration
 `CxfServerManager` and `CxfContext` SHALL support disabling the default CXF JSON provider.
 

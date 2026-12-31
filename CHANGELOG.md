@@ -12,7 +12,14 @@ timeline
     unreleased  : v0.5.0
     unreleased  : v0.6.0
     unreleased  : v0.7.1-SNAPSHOT : Java 17 migration, dependency cleanup
+    unreleased  : v1.0.0-SNAPSHOT : Karaf 4.5, Jakarta REST, CXF 4
 ```
+
+## v1.0.0-SNAPSHOT [unreleased]
+
+- JNG-6548: **BREAKING** Karaf 4.5 and Jakarta: `javax.ws.rs` becomes `jakarta.ws.rs`, CXF 4.2.5, `JacksonXmlBindJsonProvider` instead of `JacksonJaxbJsonProvider`
+- JNG-6548: The bundle contains the OSGi integration that CXF removed in version 4
+- JNG-6548: Keep the bundle of an application when it is restarted, or replaced while its server starts
 
 ## v0.7.1-SNAPSHOT [unreleased]
 

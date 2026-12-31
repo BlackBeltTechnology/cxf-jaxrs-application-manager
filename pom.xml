@@ -55,7 +55,7 @@
     </licenses>
 
     <properties>
-        <revision>0.7.1-SNAPSHOT</revision>
+        <revision>1.0.0-SNAPSHOT</revision>
         <project-shortname>cxf-jaxrs-application-manager</project-shortname>
         <project-repositoryId>BlackBeltTechnology/cxf-jaxrs-application-manager</project-repositoryId>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -79,7 +79,9 @@
         <gitflow-maven-plugin.version>1.9.0</gitflow-maven-plugin.version>
 
         <jackson.version>2.17.2</jackson.version>
-        <cxf.version>3.5.6</cxf.version>
+        <cxf.version>4.2.5</cxf.version>
+        <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
+        <pax-web.version>11.1.4</pax-web.version>
 
         <surefire-version>3.5.1</surefire-version>
         <!--suppress UnresolvedMavenProperty -->
@@ -166,6 +168,7 @@
                             hu.blackbelt.jaxrs.providers;version=${project.version}
                         </Export-Package>
                         <X-JAXRS-Provider>true</X-JAXRS-Provider>
+                        <Bundle-Activator>hu.blackbelt.jaxrs.osgi.CxfOsgiActivator</Bundle-Activator>
                     </instructions>
                 </configuration>
                 <executions>
@@ -365,6 +368,19 @@
         </dependency>
 
         <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>${jakarta.servlet.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.ops4j.pax.web</groupId>
+            <artifactId>pax-web-api</artifactId>
+            <version>${pax-web.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
             <groupId>org.apache.cxf</groupId>
             <artifactId>cxf-rt-frontend-jaxrs</artifactId>
             <version>${cxf.version}</version>
@@ -388,14 +404,14 @@
         </dependency-->
 
         <dependency>
-            <groupId>com.fasterxml.jackson.jaxrs</groupId>
-            <artifactId>jackson-jaxrs-json-provider</artifactId>
+            <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+            <artifactId>jackson-jakarta-rs-json-provider</artifactId>
             <version>${jackson.version}</version>
             <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.module</groupId>
-            <artifactId>jackson-module-jaxb-annotations</artifactId>
+            <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
             <version>${jackson.version}</version>
             <optional>true</optional>
         </dependency>
@@ -686,6 +702,8 @@
                                     <licenseName>apache_v2</licenseName>
                                     <excludes>
                                         <exclude>**/*.json</exclude>
+                                        <!-- copied from Apache CXF, keep the original header -->
+                                        <exclude>**/jaxrs/osgi/*.java</exclude>
                                     </excludes>
                                 </configuration>
                             </execution>

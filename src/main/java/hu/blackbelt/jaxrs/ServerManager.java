@@ -22,7 +22,7 @@ package hu.blackbelt.jaxrs;
 
 import org.osgi.framework.Bundle;
 
-import javax.ws.rs.core.Application;
+import jakarta.ws.rs.core.Application;
 import java.util.*;
 
 interface ServerManager {

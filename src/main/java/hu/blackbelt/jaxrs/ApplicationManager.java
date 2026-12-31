@@ -25,7 +25,7 @@ import org.osgi.framework.*;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.annotations.*;
 
-import javax.ws.rs.core.Application;
+import jakarta.ws.rs.core.Application;
 import java.util.*;
 
 @Component(immediate = true, service = ApplicationManager.class)

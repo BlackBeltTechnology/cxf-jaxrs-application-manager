@@ -183,10 +183,10 @@ public class CxfContext {
             }
             updated = true;
         }
-        if (!loggingEnabled.equals(newMetricsEnabled)) {
+        if (!loggingEnabled.equals(newLoggingEnabled)) {
             loggingEnabled = newLoggingEnabled;
             if (loggingEnabled) {
-                bus.getFeatures().add(new LoggingFeature());
+                bus.getFeatures().add(HeaderMaskingEventSender.loggingFeature());
             } else {
                 bus.getFeatures().removeIf(f -> f instanceof LoggingFeature);
             }
@@ -297,7 +297,7 @@ public class CxfContext {
             bus.getFeatures().add(new MetricsFeature());
         }
         if (loggingEnabled) {
-            bus.getFeatures().add(new LoggingFeature());
+            bus.getFeatures().add(HeaderMaskingEventSender.loggingFeature());
         }
         final Dictionary<String, Object> props = new Hashtable<>();
         props.put("id", id);

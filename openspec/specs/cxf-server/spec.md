@@ -70,6 +70,7 @@ The system SHALL support restarting specific applications or all applications wi
 - **GIVEN** an active `CxfContext`
 - **WHEN** its configuration changes `logging_enabled`
 - **THEN** the Bus features SHALL contain one `LoggingFeature` if it is `true` and none if it is `false`, independent of `metrics_enabled`
+- **AND** the change SHALL apply to JAX-RS applications started after it, running ones keep their logging
 
 #### Scenario: Credentials are not logged
 - **GIVEN** a `CxfContext` configured with `logging_enabled=true`

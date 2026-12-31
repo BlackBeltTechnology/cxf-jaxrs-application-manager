@@ -412,7 +412,7 @@ Each instance manages a dedicated CXF `Bus`. Use this when you need multiple iso
 | `interceptors.out.components` | `String` | No | -- | LDAP filter for OUT interceptor services |
 | `interceptors.fault.components` | `String` | No | -- | LDAP filter for FAULT interceptor services |
 | `metrics.enabled` | `boolean` | No | `false` | Enable CXF `MetricsFeature` on the bus |
-| `logging.enabled` | `boolean` | No | `false` | Enable CXF `LoggingFeature` on the bus. The values of the headers `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and `X-Token` are logged as `***`. Request and response bodies are logged unmasked |
+| `logging.enabled` | `boolean` | No | `false` | Enable CXF `LoggingFeature` on the bus. The values of the headers `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and `X-Token` are logged as `***`. Request and response bodies are logged unmasked. A change applies to applications started after it |
 
 **Example** (`hu.blackbelt.jaxrs.CxfContext-pocBus.cfg`):
 

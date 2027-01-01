@@ -1,6 +1,6 @@
 # CXF JAX-RS Application Manager
 
-A framework for dynamically managing JAX-RS applications, resources, and providers in an OSGi environment. It automatically exposes `javax.ws.rs.core.Application` OSGi service components as RESTful web services using Apache CXF, handling the full lifecycle of application registration, provider tracking, and CXF server management.
+A framework for dynamically managing JAX-RS applications, resources, and providers in an OSGi environment. It automatically exposes `jakarta.ws.rs.core.Application` OSGi service components as RESTful web services using Apache CXF, handling the full lifecycle of application registration, provider tracking, and CXF server management.
 
 **Coordinates:** `hu.blackbelt.cxf:cxf-jaxrs-application-manager`
 **Java:** 17 | **Packaging:** OSGi bundle | **License:** Apache 2.0
@@ -25,7 +25,7 @@ A framework for dynamically managing JAX-RS applications, resources, and provide
 
 The project is a single Maven module that produces an OSGi bundle. At its core, the **ApplicationManager** component acts as the central coordinator. On activation, it creates two internal stores:
 
-- **ApplicationStore** -- tracks `javax.ws.rs.core.Application` OSGi services via a `ServiceTracker`. When an application appears, disappears, or changes, the store manages its provider components and objects and notifies the manager through a callback interface.
+- **ApplicationStore** -- tracks `jakarta.ws.rs.core.Application` OSGi services via a `ServiceTracker`. When an application appears, disappears, or changes, the store manages its provider components and objects and notifies the manager through a callback interface.
 - **SharedProviderStore** -- tracks JAX-RS providers that are shared across applications. Providers from bundles with the `X-JAXRS-Provider: true` manifest header are picked up automatically. Providers without an `applications.filter` property become **global** (applied to all applications); those with a filter become **shared** (applied only to matching applications).
 
 The **ServerManager** interface abstracts the actual server lifecycle. Its sole implementation, **CxfServerManager**, creates `JAXRSServerFactoryBean` instances and manages CXF `Server` objects. It delegates CXF bus management to **CxfContext** components.
@@ -210,7 +210,7 @@ classDiagram
 
     class JacksonProvider {
         -ObjectMapper objectMapper
-        -JacksonJaxbJsonProvider jacksonJaxbJsonProvider
+        -JacksonXmlBindJsonProvider jacksonJsonProvider
         +configure(BundleContext, Map) void
     }
 
@@ -282,7 +282,7 @@ graph LR
         APP["Application<br/>BasicApplication"]
     end
 
-    subgraph "Apache CXF 3.5.6"
+    subgraph "Apache CXF 4.2.5"
         JAXRS_FE["cxf-rt-frontend-jaxrs<br/><i>JAXRSServerFactoryBean, Bus</i>"]
         CXF_LOG["cxf-rt-features-logging<br/><i>LoggingFeature</i>"]
         CXF_MET["cxf-rt-features-metrics<br/><i>MetricsFeature</i>"]
@@ -295,8 +295,8 @@ graph LR
     end
 
     subgraph "Jackson 2.17.2"
-        JACK_JAXRS["jackson-jaxrs-json-provider<br/><i>JacksonJaxbJsonProvider</i>"]
-        JACK_JAXB["jackson-module-jaxb-annotations"]
+        JACK_JAXRS["jackson-jakarta-rs-json-provider<br/><i>JacksonXmlBindJsonProvider</i>"]
+        JACK_JAXB["jackson-module-jakarta-xmlbind-annotations"]
         JACK_JSR310["jackson-datatype-jsr310<br/><i>JavaTimeModule</i>"]
         JACK_JDK8["jackson-datatype-jdk8<br/><i>Jdk8Module</i>"]
         JACK_PARAMS["jackson-module-parameter-names"]
@@ -334,7 +334,7 @@ graph LR
 
 When the `ApplicationManager` component activates, it opens two OSGi `ServiceTracker` instances:
 
-1. **ApplicationTracker** (inside `ApplicationStore`) listens for any service registered under `javax.ws.rs.core.Application`. When one appears, it:
+1. **ApplicationTracker** (inside `ApplicationStore`) listens for any service registered under `jakarta.ws.rs.core.Application`. When one appears, it:
    - Records the application and its `applicationPath` service property.
    - Instantiates provider objects listed in the `jaxrs.provider.classes` property.
    - Creates provider component configurations via `ConfigurationAdmin` for classes listed in `jaxrs.provider.components`.
@@ -349,7 +349,7 @@ When the `ApplicationManager` component activates, it opens two OSGi `ServiceTra
 The path for a JAX-RS application is determined in order of precedence:
 
 1. The `applicationPath` OSGi service property (set via Configuration Admin or in the `BasicApplication` config).
-2. The `@javax.ws.rs.ApplicationPath` annotation on the application class.
+2. The `@jakarta.ws.rs.ApplicationPath` annotation on the application class.
 
 ### CXF Bus Management
 
@@ -376,7 +376,7 @@ Providers follow three distinct paths:
 
 **PID:** `hu.blackbelt.jaxrs.application.BasicApplication`
 
-A Declarative Service component that extends `javax.ws.rs.core.Application`. It allows defining JAX-RS applications entirely through Configuration Admin, without writing a custom `Application` subclass.
+A Declarative Service component that extends `jakarta.ws.rs.core.Application`. It allows defining JAX-RS applications entirely through Configuration Admin, without writing a custom `Application` subclass.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
@@ -412,7 +412,7 @@ Each instance manages a dedicated CXF `Bus`. Use this when you need multiple iso
 | `interceptors.out.components` | `String` | No | -- | LDAP filter for OUT interceptor services |
 | `interceptors.fault.components` | `String` | No | -- | LDAP filter for FAULT interceptor services |
 | `metrics.enabled` | `boolean` | No | `false` | Enable CXF `MetricsFeature` on the bus |
-| `logging.enabled` | `boolean` | No | `false` | Enable CXF `LoggingFeature` on the bus |
+| `logging.enabled` | `boolean` | No | `false` | Enable CXF `LoggingFeature` on the bus. The values of the headers `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie` and `X-Token` are logged as `***`. Request and response bodies are logged unmasked. A change applies to applications started after it |
 
 **Example** (`hu.blackbelt.jaxrs.CxfContext-pocBus.cfg`):
 
@@ -452,7 +452,7 @@ interceptors.fault.components=(&(objectClass=org.apache.cxf.interceptor.Intercep
 
 **PID:** `hu.blackbelt.jaxrs.providers.JacksonProvider` (`configurationPolicy=REQUIRE`)
 
-Configures a `JacksonJaxbJsonProvider` and registers it as an OSGi service. Supports an optional `@Reference` to a custom `ObjectMapper`.
+Configures a `JacksonXmlBindJsonProvider` and registers it as an OSGi service. Supports an optional `@Reference` to a custom `ObjectMapper`.
 
 | Property | Type | Description |
 |---|---|---|
@@ -493,7 +493,7 @@ A `ParamConverterProvider` that parses `java.util.Date` query/path parameters us
 
 ### Global and Shared Providers
 
-Any OSGi service whose **bundle** carries the manifest header `X-JAXRS-Provider: true` and whose service object is annotated with `@javax.ws.rs.ext.Provider` will be automatically picked up by the `SharedProviderStore`.
+Any OSGi service whose **bundle** carries the manifest header `X-JAXRS-Provider: true` and whose service object is annotated with `@jakarta.ws.rs.ext.Provider` will be automatically picked up by the `SharedProviderStore`.
 
 - **Global provider:** No `applications.filter` service property. Applied to all managed applications.
 - **Shared provider:** Has an `applications.filter` service property containing an LDAP filter. Applied only to applications whose service properties match the filter.
@@ -504,7 +504,7 @@ Any OSGi service whose **bundle** carries the manifest header `X-JAXRS-Provider:
 
 **File:** `org.apache.cxf.osgi.cfg`
 
-This is a standard Apache CXF configuration file for Karaf, not specific to this project but commonly used alongside it.
+The configuration of the CXF servlet, with the same properties as in CXF 3. CXF 4 has no OSGi integration any more, so this bundle reads the file and registers the servlet.
 
 | Property | Type | Description |
 |---|---|---|
@@ -540,11 +540,11 @@ package hu.blackbelt.jaxrs.poc;
 
 import org.osgi.service.component.annotations.Component;
 
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Response;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -579,7 +579,7 @@ http://localhost:8181/cxf/poc/rest/echo?name=hello
 
 ### Prerequisites
 
-- **Apache Karaf** >= 4.1.0
+- **Apache Karaf** >= 4.5.1, with the Pax Web HTTP service
 - Java 17 runtime
 
 ### Install required features
@@ -588,9 +588,9 @@ From the Karaf shell:
 
 ```shell
 feature:install scr
-feature:install cxf-jaxrs
-feature:install cxf-jackson
 ```
+
+CXF 4 does not ship Karaf features. JUDO maintains a feature file for CXF 4.2 in [karaf-features](https://github.com/BlackBeltTechnology/karaf-features), artifact `hu.blackbelt.karaf.features:apache-cxf-features`. The bundle needs CXF 4.2 (`cxf-rt-frontend-jaxrs`, `cxf-rt-features-logging`, `cxf-rt-features-metrics`) and Jackson with `jackson-jakarta-rs-json-provider` at runtime.
 
 ### Deploy the bundle
 

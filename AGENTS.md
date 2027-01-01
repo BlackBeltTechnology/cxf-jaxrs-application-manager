@@ -9,7 +9,7 @@
 **Build System:** Maven with Maven Wrapper (`./mvnw`)
 
 1. Manages the lifecycle of JAX-RS applications in OSGi environments using Apache CXF as the underlying JAX-RS implementation
-2. Dynamically discovers and tracks `javax.ws.rs.core.Application` services via OSGi ServiceTrackers, automatically exposing them as RESTful endpoints
+2. Dynamically discovers and tracks `jakarta.ws.rs.core.Application` services via OSGi ServiceTrackers, automatically exposing them as RESTful endpoints
 3. Provides a provider management system (global, shared, and application-specific) with OSGi LDAP filter-based assignment
 4. Includes a configuration-driven `BasicApplication` DS component for defining JAX-RS applications without custom code
 5. Ships built-in providers (Jackson JSON, ISO8601 date parsing) and interceptors (request tracing via exchange IDs)
@@ -32,6 +32,7 @@ cxf-jaxrs-application-manager/
 ├── src/main/java/hu/blackbelt/jaxrs/   # Core source code
 │   ├── application/                     # BasicApplication DS component
 │   ├── interceptors/                    # CXF interceptors (ExchangeId)
+│   ├── osgi/                            # OSGi integration of CXF (removed in CXF 4)
 │   └── providers/                       # JAX-RS providers (Jackson, date handling)
 ├── examples/echo/                       # Example JAX-RS resource with OSGi configs
 ├── .github/workflows/                   # GitHub Actions CI/CD
@@ -42,7 +43,7 @@ cxf-jaxrs-application-manager/
 
 ## Core Modules
 
-This is a single-module project (packaging: `bundle`). The source is organized into four packages:
+This is a single-module project (packaging: `bundle`). The source is organized into five packages:
 
 | Package | Purpose |
 |---------|---------|
@@ -50,15 +51,17 @@ This is a single-module project (packaging: `bundle`). The source is organized i
 | `hu.blackbelt.jaxrs.application` | `BasicApplication` — configuration-driven JAX-RS Application DS component that tracks resources via OSGi filters |
 | `hu.blackbelt.jaxrs.providers` | `JacksonProvider` (JSON marshalling), `ExtendedObjectMapperProvider` (pre-configured ObjectMapper), `ISO8601DateParamHandler` (date parameter parsing) |
 | `hu.blackbelt.jaxrs.interceptors` | `ExchangeIdDecorator` (IN interceptor, sets MDC exchange ID), `ExchangeIdResponseWriter` (OUT interceptor, writes X-Exchange-Id header) |
+| `hu.blackbelt.jaxrs.osgi` | OSGi integration that CXF removed in version 4, mostly copied from CXF 3.6 (not exported): `CxfOsgiActivator` (bundle activator), `CXFExtensionBundleListener` (bus extensions of other bundles), `HttpServiceTrackerCust` + `ServletExporter` (CXF servlet, configuration `org.apache.cxf.osgi`), `BundleDelegatingClassLoader` |
 
 ## Technology Stack
 
 ### Core Technologies
-- **Apache CXF 3.5.6** — JAX-RS frontend (`cxf-rt-frontend-jaxrs`), logging feature (`cxf-rt-features-logging`), metrics feature (`cxf-rt-features-metrics`)
+- **Apache CXF 4.2.5** — JAX-RS frontend (`cxf-rt-frontend-jaxrs`), logging feature (`cxf-rt-features-logging`), metrics feature (`cxf-rt-features-metrics`)
 - **OSGi 6.0.0** — `osgi.core`, `osgi.cmpn` (compendium services)
 - **OSGi Declarative Services 1.3.0** — component annotations, metatype annotations
-- **Jackson 2.17.2** — `jackson-jaxrs-json-provider`, `jackson-module-jaxb-annotations`, `jackson-datatype-jsr310`, `jackson-datatype-jdk8`, `jackson-datatype-jsr353`, `jackson-module-parameter-names` (all optional)
+- **Jackson 2.17.2** — `jackson-jakarta-rs-json-provider`, `jackson-module-jakarta-xmlbind-annotations`, `jackson-datatype-jsr310`, `jackson-datatype-jdk8`, `jackson-datatype-jsr353`, `jackson-module-parameter-names` (all optional)
 - **Lombok 1.18.48** — compile-time code generation (provided scope)
+- **Jakarta Servlet 6.1**, **Pax Web 11.1** — HTTP service that publishes the CXF servlet (provided scope)
 - **SLF4J 1.7.25** — logging facade
 
 ### Build & Quality
@@ -104,17 +107,18 @@ This is a single-module project (packaging: `bundle`). The source is organized i
 **Required:**
 - Java 21 JDK (the build targets Java 17 bytecode)
 - Maven 3.x+ (or use the included `./mvnw` wrapper)
-- Apache Karaf >= 4.1.0 (for runtime deployment and testing)
+- Apache Karaf >= 4.5.1 (for runtime deployment and testing)
 
 **Karaf setup for deployment:**
 ```shell
-feature:install scr cxf-jaxrs cxf-jackson
+feature:install scr
 ```
+CXF 4 has no Karaf features: JUDO maintains them in `karaf-features` (CXF: `hu.blackbelt.karaf.features:apache-cxf-features`).
 
 ## Git Workflow
 
 - **Main Branch:** `develop`
-- **Versioning:** `${revision}` property, currently `0.7.1-SNAPSHOT`
+- **Versioning:** `${revision}` property, currently `1.0.0-SNAPSHOT`
 - **Branch naming:** GitFlow-based — `feature/JNG-xxx_description`, `release/x.y.z`, `bugfix/JNG-xxx_description`, `hotfix/JNG-xxx_description`
 - **Commit rule:** Every commit must reference a JIRA ticket (`JNG-xxx`)
 - **CI/CD:** GitHub Actions — build on push to develop, PR validation, automated release tagging
